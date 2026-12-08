@@ -56,6 +56,7 @@ export function CreateReviewerForm({
       name: "",
       email: "",
       domainIds: primaryIds,
+      mainDomainId: primaryIds[0],
       message: "",
       sendEmail: true,
     },
@@ -141,10 +142,15 @@ export function CreateReviewerForm({
                 domains={domains}
                 value={field.value}
                 onChange={field.onChange}
+                mainDomainId={form.watch("mainDomainId")}
+                onMainDomainChange={(domainId) =>
+                  form.setValue("mainDomainId", domainId)
+                }
                 disabled={createReviewer.isPending}
               />
               <FormDescription>
-                The primary domain is always included.
+                The main link is the email button and the link shown after
+                creation. Other domains are listed below it.
               </FormDescription>
               <FormMessage />
             </FormItem>

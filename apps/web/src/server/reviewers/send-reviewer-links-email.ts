@@ -15,7 +15,7 @@ type SendReviewerLinksEmailInput = {
   projectName: string;
   to: string;
   token: string;
-  // Primary first; the first entry becomes the main button.
+  // Main link first; the first entry becomes the main button.
   domains: { host: string; url: string }[];
   message?: string;
 };

@@ -51,6 +51,7 @@ export function SendReviewerLinksForm({
       domainIds: domains
         .filter((domain) => domain.isPrimary)
         .map((domain) => domain.id),
+      mainDomainId: domains.find((domain) => domain.isPrimary)?.id,
       message: "",
     },
   });
@@ -120,10 +121,15 @@ export function SendReviewerLinksForm({
                 domains={domains}
                 value={field.value}
                 onChange={field.onChange}
+                mainDomainId={form.watch("mainDomainId")}
+                onMainDomainChange={(domainId) =>
+                  form.setValue("mainDomainId", domainId)
+                }
                 disabled={sendLinks.isPending}
               />
               <FormDescription>
-                The primary domain is always included.
+                The main link is the email button. Other domains are listed
+                below it.
               </FormDescription>
               <FormMessage />
             </FormItem>

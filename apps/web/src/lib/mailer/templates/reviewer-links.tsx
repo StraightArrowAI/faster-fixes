@@ -51,10 +51,16 @@ export const ReviewerLinksEmail = ({
                 </Text>
               )}
 
+              {/* Hostnames are always wrapped in the tokened link: mail clients
+                  autolink bare hostnames to the clean URL, which opens the
+                  site without signing the reviewer in. */}
               <Text className="mt-0 mb-[32px] text-[16px] leading-[24px] text-foreground">
-                The link below opens {primaryLink.host} with the feedback
-                widget signed in as you, so your comments are attributed to
-                you.
+                The link below opens{" "}
+                <Link href={primaryLink.url} className="text-foreground">
+                  {primaryLink.host}
+                </Link>{" "}
+                with the feedback widget signed in as you, so your comments are
+                attributed to you.
               </Text>
 
               <Section className="mb-[32px] text-center">
@@ -71,7 +77,9 @@ export const ReviewerLinksEmail = ({
                 browser:
               </Text>
               <Text className="mt-0 mb-[32px] text-[14px] break-all text-muted-foreground">
-                {primaryLink.url}
+                <Link href={primaryLink.url} className="text-muted-foreground">
+                  {primaryLink.url}
+                </Link>
               </Text>
 
               {alternativeLinks.length > 0 && (
@@ -85,7 +93,9 @@ export const ReviewerLinksEmail = ({
                       key={link.url}
                       className="mt-0 mb-[12px] text-[14px] leading-[20px] break-all text-muted-foreground"
                     >
-                      <strong className="text-foreground">{link.host}</strong>
+                      <Link href={link.url} className="text-foreground">
+                        <strong>{link.host}</strong>
+                      </Link>
                       <br />
                       <Link href={link.url} className="text-muted-foreground">
                         {link.url}

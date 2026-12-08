@@ -16,6 +16,7 @@ export async function getReviewerLinkDomains(
   prisma: PrismaClient,
   projectId: string,
   domainIds: string[],
+  mainDomainId?: string,
 ) {
   const projectDomains = await prisma.projectDomain.findMany({
     where: { projectId },
@@ -23,7 +24,11 @@ export async function getReviewerLinkDomains(
     select: { id: true, url: true, host: true, isPrimary: true },
   });
 
-  const selected = selectReviewerLinkDomains(projectDomains, domainIds);
+  const selected = selectReviewerLinkDomains(
+    projectDomains,
+    domainIds,
+    mainDomainId,
+  );
   if (!selected.ok) {
     throw new TRPCError({ code: "BAD_REQUEST", message: selected.error });
   }

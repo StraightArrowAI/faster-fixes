@@ -8,14 +8,15 @@ type SelectReviewerLinkDomainsResult<T extends LinkDomain> =
   | { ok: false; error: string };
 
 /**
- * Picks the requested domains out of the Project's list, keeping the Project's
- * order (primary first) so the email's main button is always the primary link.
- * The primary is required because it is the link shown after creation and the
- * one every reviewer is expected to have.
+ * Picks the requested domains out of the Project's list. The first entry is the
+ * email's main button: the sender's chosen main domain, else the Project primary
+ * when selected, else the first selected domain in Project order. The primary is
+ * not required: senders sometimes want to send only a UAT link.
  */
 export function selectReviewerLinkDomains<T extends LinkDomain>(
   projectDomains: T[],
   requestedIds: string[],
+  mainDomainId?: string,
 ): SelectReviewerLinkDomainsResult<T> {
   const requested = new Set(requestedIds);
   const known = new Set(projectDomains.map((domain) => domain.id));
@@ -27,24 +28,23 @@ export function selectReviewerLinkDomains<T extends LinkDomain>(
     };
   }
 
-  const primary = projectDomains.find((domain) => domain.isPrimary);
-  if (!primary) {
-    return {
-      ok: false,
-      error: "This project has no primary domain. Add one in settings.",
-    };
+  const selected = projectDomains.filter((domain) => requested.has(domain.id));
+  if (selected.length === 0) {
+    return { ok: false, error: "Choose at least one domain." };
   }
 
-  if (!requested.has(primary.id)) {
-    return { ok: false, error: "The primary domain must be included." };
+  let main: T | undefined;
+  if (mainDomainId) {
+    main = selected.find((domain) => domain.id === mainDomainId);
+    if (!main) {
+      return { ok: false, error: "The main domain must be one of the selected domains." };
+    }
+  } else {
+    main = selected.find((domain) => domain.isPrimary) ?? selected[0]!;
   }
 
-  const ordered = [
-    primary,
-    ...projectDomains.filter(
-      (domain) => !domain.isPrimary && requested.has(domain.id),
-    ),
-  ];
-
-  return { ok: true, domains: ordered };
+  return {
+    ok: true,
+    domains: [main, ...selected.filter((domain) => domain !== main)],
+  };
 }

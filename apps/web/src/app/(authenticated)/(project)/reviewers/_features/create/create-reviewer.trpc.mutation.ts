@@ -44,6 +44,7 @@ export const createReviewer = protectedProcedure
       prisma,
       project.id,
       input.domainIds,
+      input.mainDomainId,
     );
 
     // Before creating, so a rate-limited request leaves no half-created reviewer.

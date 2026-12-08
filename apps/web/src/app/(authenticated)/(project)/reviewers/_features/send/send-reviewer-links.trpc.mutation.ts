@@ -58,6 +58,7 @@ export const sendReviewerLinks = protectedProcedure
       prisma,
       reviewer.projectId,
       input.domainIds,
+      input.mainDomainId,
     );
 
     await assertReviewerLinkSendAllowed(prisma, reviewer.projectId);

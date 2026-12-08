@@ -145,20 +145,35 @@ model ReviewerLinkSend {
 
 ## Creating and sending
 
-**Add reviewer** dialog: Name, Email (required), Domains (checklist; primary checked and
-locked, alternatives optional), Message (optional, ≤ 1000 chars), "Send invite email"
-(checked by default). After creation the primary link is shown once to copy, as today.
+**AMENDED 2026-12-08** at technical-owner direction (`ff-lwc`): *"We need a way to
+customize the send link email such that I can choose the primary domain. For example in
+some cases, I only want to send the UAT domain, but I currently have to send the prod
+domain and then the uat as a secondary."* The primary is no longer forced; the sender
+picks any non-empty set of domains and marks one as the **main link**. *(This replaced
+"Domains (checklist; primary checked and locked, alternatives optional)", "After creation
+the primary link is shown once to copy" and "Domains checklist (primary locked)".)*
+
+**Add reviewer** dialog: Name, Email (required), Domains (checklist; the primary is
+checked by default but optional; one checked domain is marked **Main link**, defaulting to
+the primary), Message (optional, ≤ 1000 chars), "Send invite email" (checked by default).
+After creation the main link is shown once to copy.
 
 **Send link**: a row action on active reviewers. Dialog: Email (prefilled, editable;
-saved to the reviewer when changed), Domains checklist (primary locked), Message
+saved to the reviewer when changed), Domains checklist with Main link (as above), Message
 (optional). Sends one email and writes one `reviewer_link_send` row per domain.
+
+When no main domain is sent, the server uses the primary if selected, else the first
+selected domain in project order.
 
 **Email** (React email template through `createMailer()` / Resend):
 
 - Subject: `Review access for {project name}`
-- Body: optional message; primary link as the main button; alternative links listed
+- Body: optional message; main link as the main button; other selected links listed
   below "for your records"; a short line on what the link does. No exclamation marks.
   Plain-text alternative included.
+- Every hostname or URL displayed in the email is a hyperlink to the **tokened** share
+  URL (amended 2026-12-08, `ff-lwc`). Mail clients autolink bare hostnames to the clean
+  URL, which opens the site without signing the reviewer in.
 
 **Share URL**: `buildReviewerShareUrl(domain.url, token)` — sets `ff_token`, keeps the
 domain's path.
